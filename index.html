@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="description" content="FuelHybrid — Cronometer-grade micros + MyFitnessPal-grade speed. Free barcode, voice and export.">
+<title>FuelHybrid — Nutrition Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FuelHybrid">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1 class="greeting" id="greeting">Good day</h1>
+    <div class="greet-sub" id="dayLabel">Today</div>
+  </div>
+  <div class="avatar-me" aria-hidden="true">A</div>
+</header>
+<nav class="daynav" aria-label="Day navigation">
+  <button id="prevDay" type="button" class="ghost nav-arrow" aria-label="Previous day">‹</button>
+  <div id="weekStrip" class="weekstrip" aria-label="This week"></div>
+  <button id="nextDay" type="button" class="ghost nav-arrow" aria-label="Next day">›</button>
+  <button id="todayBtn" type="button" class="ghost">Today</button>
+</nav>
+<span id="daySub" class="hidden"></span>
+
+<main>
+  <section class="card summary" id="topSection" aria-label="Today's totals">
+    <div class="kcal-row">
+      <div class="hero-ring" role="img" aria-label="Calories progress ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7cc47f"/><stop offset="100%" stop-color="#2f8f46"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="100" cy="100" r="84"/>
+          <circle class="ring-val" id="kcalRing" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="527.8"/>
+        </svg>
+        <div class="hero-center">
+          <div class="hero-left" id="kcalLeftBig">2000</div>
+          <div class="hero-sub">kcal left</div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="big-kcal"><span id="kcalEaten">0</span><span class="unit"> / <span id="kcalTarget">2000</span> kcal</span></div>
+        <div id="kcalLeft" class="muted">2000 kcal left</div>
+        <p class="muted small" style="margin:8px 0 0">Protein <strong id="ringP" style="color:var(--ink)">0g</strong> of <span id="ringPTarget">148g</span> · <span id="protLeft">148g to go</span></p>
+      </div>
+    </div>
+    <div id="macroBars" class="macro-bars"></div>
+    <details class="micros">
+      <summary>Micronutrients (% of target) — “—” means no data for that food, never counted as 0</summary>
+      <div id="microGrid" class="micro-grid"></div>
+      <p class="muted small">Cronometer-style: targets are RDAs you can edit in Settings. Foods from OpenFoodFacts often lack micros — log USDA/custom versions when a micro matters (B12, D, iron, potassium).</p>
+    </details>
+  </section>
+
+  <section class="card" id="fastingSection">
+    <h2>⏱ Intermittent fasting</h2>
+    <div id="fastIdle">
+      <p class="muted small" style="margin-top:0">Both big apps paywall the fasting timer. Free here — pick a window, start, forget it.</p>
+      <div class="row wrap" id="fastPresets" aria-label="Fasting window presets">
+        <button type="button" class="ghost fast-preset" data-h="14">14h</button>
+        <button type="button" class="ghost fast-preset" data-h="16">16h</button>
+        <button type="button" class="ghost fast-preset" data-h="18">18h</button>
+        <button type="button" class="ghost fast-preset" data-h="20">20h</button>
+      </div>
+      <div class="row">
+        <button id="fastStart" type="button">▶ Start fast</button>
+        <span id="fastGoalLabel" class="muted small">16 hours</span>
+      </div>
+    </div>
+    <div id="fastRun" class="hidden">
+      <div class="big-kcal"><span id="fastElapsed">0:00</span><span class="unit"> elapsed</span></div>
+      <div class="track" style="margin:12px 0"><div class="fill" id="fastBar"></div></div>
+      <p class="muted small" id="fastStatus"></p>
+      <button id="fastEnd" type="button">■ End fast</button>
+    </div>
+    <p class="muted small" id="fastLast" style="margin-bottom:0"></p>
+  </section>
+
+  <section class="card welcome hidden" id="welcomeCard">
+    <h2>👋 Start here — 30 seconds</h2>
+    <ol class="steps">
+      <li><strong>Log your next meal.</strong> Search below (try “paneer”), set the grams, tap Add. Barcode, voice and photo are free here — no premium scanner.</li>
+      <li><strong>Watch the ring.</strong> It fills as you eat; micros hide under “Micronutrients” when you want them.</li>
+      <li><strong>Make it yours.</strong> Targets start at a 2000 kcal / 148g-protein protocol — change them anytime in ⚙️ Settings.</li>
+    </ol>
+    <div class="row wrap">
+      <button type="button" id="welcomeGo">＋ Log my first food</button>
+      <button type="button" id="welcomeSettings" class="ghost">Set my own target</button>
+      <button type="button" id="welcomeDismiss" class="ghost">Dismiss</button>
+    </div>
+  </section>
+
+  <section class="card" id="addSection">
+    <h2>Add food</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="search" class="tab active">🔍 Search</button>
+      <button type="button" data-tab="barcode" class="tab">▦ Barcode</button>
+      <button type="button" data-tab="voice" class="tab">🎙 Voice</button>
+      <button type="button" data-tab="photo" class="tab">📷 Photo</button>
+      <button type="button" data-tab="custom" class="tab">✎ Custom</button>
+    </div>
+
+    <div id="tab-search" class="tabpanel">
+      <label class="mealpick">Meal
+        <select id="mealSelSearch"></select>
+      </label>
+      <div class="row">
+        <input id="searchInput" type="search" placeholder="Try: paneer, moong dal, egg…" autocomplete="off">
+        <button id="searchBtn" type="button">Search online</button>
+      </div>
+      <p class="muted small">Local Indian seeds search instantly as you type. “Search online” also queries OpenFoodFacts (free, crowd-sourced — check the label) and USDA if you added a key in Settings.</p>
+      <div id="quickRow"></div>
+      <div id="searchResults" class="results"></div>
+    </div>
+
+    <div id="tab-barcode" class="tabpanel hidden">
+      <label class="mealpick">Meal <select id="mealSelBarcode"></select></label>
+      <div class="row">
+        <input id="barcodeInput" inputmode="numeric" placeholder="Barcode number (EAN/UPC), e.g. 8901262180115">
+        <button id="barcodeBtn" type="button">Look up</button>
+      </div>
+      <button id="scanBtn" type="button" class="ghost">📷 Scan with camera</button>
+      <span id="scanMsg" class="muted small"></span>
+      <video id="scanVideo" class="hidden" playsinline muted></video>
+      <div id="barcodeResult" class="results"></div>
+      <p class="muted small">Free forever here — MyFitnessPal moved this behind Premium in Oct 2022.</p>
+    </div>
+
+    <div id="tab-voice" class="tabpanel hidden">
+      <label class="mealpick">Meal <select id="mealSelVoice"></select></label>
+      <p>Tap, speak a food + amount, e.g. <em>“100 gram paneer”</em> or <em>“two eggs”</em>. We turn speech into a search and pre-fill the grams — you confirm the match. No fake logging.</p>
+      <button id="voiceBtn" type="button">🎙 Start voice log</button>
+      <span id="voiceMsg" class="muted small"></span>
+      <div id="voiceOut" class="results"></div>
+      <p class="muted small">Uses your browser's built-in speech recognition (Chrome/Edge best). Nothing is sent to us — there is no server.</p>
+    </div>
+
+    <div id="tab-photo" class="tabpanel hidden">
+      <label class="mealpick">Meal <select id="mealSelPhoto"></select></label>
+      <p>📷 Snap your plate. v1 stores the photo on the meal (proof + portion memory) and asks you to confirm/search the foods. Auto-macro estimation from a photo needs a vision model — that's the BYOK-AI step on the roadmap, not faked here.</p>
+      <input id="photoInput" type="file" accept="image/*" capture="environment">
+      <div class="row">
+        <input id="photoCaption" type="text" placeholder="Caption (optional): 'lunch thali, ate half'">
+        <button id="photoAddBtn" type="button">Add photo to meal</button>
+      </div>
+      <img id="photoPreview" class="hidden" alt="Meal photo preview">
+    </div>
+
+    <div id="tab-custom" class="tabpanel hidden">
+      <p class="muted small">Create a food once (per 100g), reuse forever — like both apps, free here. Leave fibre blank if unsure.</p>
+      <form id="customForm">
+        <input name="name" required placeholder="Food name — e.g. My protein oats">
+        <div class="grid5">
+          <label>kcal / 100g<input name="kcal" type="number" step="any" required placeholder="160"></label>
+          <label>Protein (g)<input name="p" type="number" step="any" required placeholder="18"></label>
+          <label>Carbs (g)<input name="c" type="number" step="any" required placeholder="4"></label>
+          <label>Fat (g)<input name="f" type="number" step="any" required placeholder="8"></label>
+          <label>Fibre (g)<input name="fib" type="number" step="any" placeholder="0"></label>
+        </div>
+        <button type="submit">Save custom food</button>
+      </form>
+      <div id="customList" style="margin-top:14px"></div>
+
+      <hr class="sep">
+      <h3 class="subh">🍲 Recipe builder</h3>
+      <p class="muted small">Combine ingredients once — per-serving nutrition is calculated for you. Cronometer charges for recipe import; here it's free.</p>
+      <form id="recipeForm">
+        <input id="recipeName" required placeholder="Recipe name — e.g. Moonglet (my breakfast)">
+        <datalist id="foodList"></datalist>
+        <div id="recipeRows"></div>
+        <div class="row wrap">
+          <button type="button" id="recipeAddRow" class="ghost">＋ Ingredient</button>
+          <label style="max-width:130px">Servings <input id="recipeServings" type="number" value="1" min="1" step="1"></label>
+        </div>
+        <p id="recipePreview" class="muted small">Add ingredients with grams to see per-serving nutrition.</p>
+        <button type="submit">Save recipe</button>
+      </form>
+      <div id="recipeList" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section class="card" id="diarySection" aria-label="Food diary">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <h2 style="margin:0">Diary</h2>
+      <button type="button" id="copyYesterday" class="ghost" style="font-size:.8rem;padding:9px 14px">⧉ Copy yesterday</button>
+    </div>
+    <div id="diary"></div>
+  </section>
+
+  <section class="card" id="weightSection">
+    <h2>Weight &amp; water</h2>
+    <div class="row">
+      <label>Weight (kg) <input id="weightInput" type="number" step="0.1" min="30" max="300" placeholder="—"></label>
+      <button id="weightSave" type="button">Save</button>
+    </div>
+    <canvas id="weightChart" width="640" height="180" aria-label="Weight trend chart"></canvas>
+    <div id="weekBars" class="weekbars" aria-label="Last 7 days calories versus target"></div>
+    <p class="muted small" style="margin-top:0">Last 7 days vs your kcal target (red = over).</p>
+    <div class="row wrap">
+      <input id="activityLabel" type="text" placeholder="Workout — e.g. Gym upper body, 45 min walk" style="flex:1;min-width:180px">
+      <button id="activityAdd" type="button" class="ghost">＋ Log activity</button>
+    </div>
+    <div id="activityList"></div>
+    <div class="row">
+      <span>💧 <strong id="waterLabel">0</strong> ml today</span>
+      <button type="button" data-water="250">+250 ml</button>
+      <button type="button" data-water="500">+500 ml</button>
+      <button type="button" data-water="-250" class="ghost">−250</button>
+    </div>
+    <p class="muted small">Your protocol: judge weight by 7-day average + waist, never a single morning.</p>
+  </section>
+
+  <section class="card" id="settingsSection">
+    <h2>Settings &amp; targets</h2>
+    <div class="row wrap">
+      <button id="presetProtocol" type="button">Load my protocol preset</button>
+      <span class="muted small">2000 kcal · P148 C220 F58 · fibre 45g (audited eggetarian plan)</span>
+    </div>
+    <details>
+      <summary>Calorie-target calculator (Mifflin-St Jeor)</summary>
+      <form id="calcForm" class="grid5">
+        <label><input type="radio" name="sex" value="m" checked> Male</label>
+        <label><input type="radio" name="sex" value="f"> Female</label>
+        <label>Age <input name="age" type="number" value="25" required></label>
+        <label>Height cm <input name="height" type="number" value="180" required></label>
+        <label>Weight kg <input name="weight" type="number" value="79.8" required></label>
+        <label>Activity
+          <select name="activity">
+            <option value="1.2">Sedentary</option>
+            <option value="1.375" selected>Light (gym 3×/wk)</option>
+            <option value="1.55">Moderate</option>
+            <option value="1.725">Very active</option>
+          </select>
+        </label>
+        <label>Goal
+          <select name="goal">
+            <option value="-500">Lose ~0.5 kg/wk (−500)</option>
+            <option value="0">Maintain</option>
+            <option value="300">Gain (+300)</option>
+          </select>
+        </label>
+        <button type="submit">Set my kcal target</button>
+      </form>
+      <p id="calcOut" class="muted small"></p>
+    </details>
+    <form id="targetsForm" class="grid5">
+      <label>kcal target<input name="kcal" type="number" step="1"></label>
+      <label>Protein g<input name="p" type="number" step="1"></label>
+      <label>Carbs g<input name="c" type="number" step="1"></label>
+      <label>Fat g<input name="f" type="number" step="1"></label>
+      <label>Fibre g<input name="fib" type="number" step="1"></label>
+      <label>Sodium max mg<input name="na" type="number" step="1"></label>
+      <label>Potassium mg<input name="k" type="number" step="1"></label>
+      <label>Calcium mg<input name="ca" type="number" step="1"></label>
+      <label>Iron mg<input name="fe" type="number" step="1"></label>
+      <label>B12 µg<input name="b12" type="number" step="any"></label>
+      <label>Vitamin D µg<input name="d" type="number" step="any"></label>
+      <button type="submit">Save targets</button>
+    </form>
+    <label class="block">USDA FoodData Central API key (optional, free at fdc.nal.usda.gov — stays only in this browser)
+      <input id="usdaKey" type="password" placeholder="Optional — OpenFoodFacts + seeds work without it">
+    </label>
+    <div class="row wrap">
+      <button id="exportJson" type="button">⬇ Export all data (JSON)</button>
+      <button id="exportCsv" type="button">⬇ Export day (CSV)</button>
+      <label class="filebtn">⬆ Import JSON <input id="importJson" type="file" accept="application/json" hidden></label>
+    </div>
+    <p class="muted small">Export is free here. MyFitnessPal puts data export behind Premium; Cronometer lets it free — we follow Cronometer.</p>
+  </section>
+
+  <footer class="muted small">
+    FuelHybrid personal v0.5 — clean-room hybrid inspired by Cronometer's data rigour and MyFitnessPal's logging speed.
+    Data sources: your seed foods, OpenFoodFacts (ODbL), USDA FoodData Central (public domain). Stored only in this browser.
+    Not medical advice; check labels and labs.
+  </footer>
+</main>
+
+<!-- outside <main> on purpose: the rise-in animation on main>* would override translateX centering -->
+<div id="toast" class="toast hidden" role="status"></div>
+<nav class="bottomnav" aria-label="Quick navigation">
+  <a href="#topSection"><span class="bic">🏠</span>Today</a>
+  <a href="#diarySection"><span class="bic">🍽️</span>Diary</a>
+  <a href="#addSection" class="fab" id="fabAdd" aria-label="Add food">＋</a>
+  <a href="#weightSection"><span class="bic">📈</span>Progress</a>
+  <a href="#settingsSection"><span class="bic">⚙️</span>Settings</a>
+</nav>
+<script src="./seed-foods.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
