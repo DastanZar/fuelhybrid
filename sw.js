@@ -1,5 +1,5 @@
 // App-shell cache only. Food APIs (OpenFoodFacts/USDA) always hit network.
-const CACHE = 'fuelhybrid-v10';
+const CACHE = 'fuelhybrid-v12';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './seed-foods.js', './manifest.webmanifest', './icon-512.png', './icon-192.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

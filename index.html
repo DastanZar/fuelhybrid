@@ -8,7 +8,7 @@
 <title>FuelHybrid — Nutrition Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,12 +20,23 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div>
+<header class="masthead">
+  <div class="mast-row">
+    <div class="brandmark">FUELHYBRID<sup>®</sup></div>
+    <div class="mast-date" id="mastDate">—</div>
+  </div>
+  <div class="mast-greet">
     <h1 class="greeting" id="greeting">Good day</h1>
     <div class="greet-sub" id="dayLabel">Today</div>
   </div>
-  <div class="avatar-me" aria-hidden="true">A</div>
+  <nav class="mastnav" aria-label="Sections">
+    <a href="#topSection">01 Today</a>
+    <a href="#fastingSection">02 Fasting</a>
+    <a href="#addSection">03 Add food</a>
+    <a href="#diarySection">04 Diary</a>
+    <a href="#weightSection">05 Progress</a>
+    <a href="#settingsSection">06 Settings</a>
+  </nav>
 </header>
 <nav class="daynav" aria-label="Day navigation">
   <button id="prevDay" type="button" class="ghost nav-arrow" aria-label="Previous day">‹</button>
@@ -37,28 +48,17 @@
 
 <main>
   <section class="card summary" id="topSection" aria-label="Today's totals">
-    <div class="kcal-row">
-      <div class="hero-ring" role="img" aria-label="Calories progress ring">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs>
-            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#7cc47f"/><stop offset="100%" stop-color="#2f8f46"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="100" cy="100" r="84"/>
-          <circle class="ring-val" id="kcalRing" cx="100" cy="100" r="84" stroke-dasharray="527.8" stroke-dashoffset="527.8"/>
-        </svg>
-        <div class="hero-center">
-          <div class="hero-left" id="kcalLeftBig">2000</div>
-          <div class="hero-sub">kcal left</div>
-        </div>
-      </div>
-      <div class="hero-side">
-        <div class="big-kcal"><span id="kcalEaten">0</span><span class="unit"> / <span id="kcalTarget">2000</span> kcal</span></div>
-        <div id="kcalLeft" class="muted">2000 kcal left</div>
-        <p class="muted small" style="margin:8px 0 0">Protein <strong id="ringP" style="color:var(--ink)">0g</strong> of <span id="ringPTarget">148g</span> · <span id="protLeft">148g to go</span></p>
+    <h2 class="vh">Today</h2>
+    <div class="spec-hero">
+      <div class="spec-num"><span id="kcalLeftBig">2000</span><span class="spec-unit">kcal remaining</span></div>
+      <div class="spec-rows">
+        <div class="srow"><span class="slabel">Eaten</span><span class="sdots"></span><span class="sval" id="kcalEaten">0</span></div>
+        <div class="srow"><span class="slabel">Target</span><span class="sdots"></span><span class="sval"><span id="kcalTarget">2000</span> kcal</span></div>
+        <div class="srow"><span class="slabel">Protein</span><span class="sdots"></span><span class="sval"><span id="ringP">0g</span> / <span id="ringPTarget">148g</span></span></div>
+        <div class="srow"><span class="slabel">Protein left</span><span class="sdots"></span><span class="sval" id="protLeft">148g to go</span></div>
       </div>
     </div>
+    <span id="kcalLeft" class="hidden">2000 kcal left</span>
     <div id="macroBars" class="macro-bars"></div>
     <details class="micros">
       <summary>Micronutrients (% of target) — “—” means no data for that food, never counted as 0</summary>
@@ -284,7 +284,7 @@
   </section>
 
   <footer class="muted small">
-    FuelHybrid personal v0.5 — clean-room hybrid inspired by Cronometer's data rigour and MyFitnessPal's logging speed.
+    FuelHybrid personal v0.6 — clean-room hybrid inspired by Cronometer's data rigour and MyFitnessPal's logging speed.
     Data sources: your seed foods, OpenFoodFacts (ODbL), USDA FoodData Central (public domain). Stored only in this browser.
     Not medical advice; check labels and labs.
   </footer>
@@ -292,13 +292,6 @@
 
 <!-- outside <main> on purpose: the rise-in animation on main>* would override translateX centering -->
 <div id="toast" class="toast hidden" role="status"></div>
-<nav class="bottomnav" aria-label="Quick navigation">
-  <a href="#topSection"><span class="bic">🏠</span>Today</a>
-  <a href="#diarySection"><span class="bic">🍽️</span>Diary</a>
-  <a href="#addSection" class="fab" id="fabAdd" aria-label="Add food">＋</a>
-  <a href="#weightSection"><span class="bic">📈</span>Progress</a>
-  <a href="#settingsSection"><span class="bic">⚙️</span>Settings</a>
-</nav>
 <script src="./seed-foods.js"></script>
 <script src="./app.js"></script>
 </body>

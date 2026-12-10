@@ -113,6 +113,7 @@ function computeStreak() {
 function renderChromeExtras() {
   const h = new Date().getHours();
   const g = $('greeting'); if (g) g.textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const md = $('mastDate'); if (md) md.textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   const streak = computeStreak();
   const dl = $('dayLabel'); if (dl) dl.textContent = prettyDay(viewDate) + (streak > 1 ? ` · 🔥 ${streak}-day streak` : '');
   const strip = $('weekStrip'); if (!strip) return;
@@ -209,7 +210,7 @@ function renderQuickRow() {
   }
   const top = [...seen.values()].slice(0, 8);
   box.innerHTML = top.length
-    ? `<div class="muted small" style="margin:6px 2px 0">Quick-add recent</div><div class="quickrow">${top.map((f, i) => `<button type="button" class="qchip" data-i="${i}">${avatarHTML(f.name)}<span>${esc(shortName(f.name))}</span><span class="qk">${Math.round((f.per100.kcal || 0) * f.amountG / 100)} kcal · ${f.amountG}g</span></button>`).join('')}</div>`
+    ? `<div class="muted small" style="margin:6px 2px 0">Quick-add recent</div><div class="quickrow">${top.map((f, i) => `<button type="button" class="qchip" data-i="${i}"><span>${esc(shortName(f.name))}</span><span class="qk">${Math.round((f.per100.kcal || 0) * f.amountG / 100)} kcal · ${f.amountG}g</span></button>`).join('')}</div>`
     : '';
   box.querySelectorAll('.qchip').forEach((btn) => btn.addEventListener('click', () => {
     const f = top[Number(btn.dataset.i)]; if (f) addEntry(currentMeal, f, f.amountG);
@@ -226,12 +227,12 @@ function renderDiary() {
     const entries = day.meals[meal] || [];
     const mTotals = { kcal: 0, p: 0, c: 0, f: 0 };
     for (const e of entries) { const a = entryAmounts(e); for (const k of Object.keys(mTotals)) if (a[k] !== null) mTotals[k] += a[k]; }
-    const rows = entries.map((e) => {
+    const rows = entries.map((e, ei) => {
       const a = entryAmounts(e);
       const mac = e.photo ? 'photo only — macros not estimated yet' :
         [`${r1(a.kcal)} kcal`, `P ${r1(a.p)}`, `C ${r1(a.c)}`, `F ${r1(a.f)}g`].map((s) => `<span class="mchunk">${s}</span>`).join(' · ');
       return `<div class="entry" data-id="${e.id}">
-        ${e.photo ? `<img src="${esc(e.photo)}" alt="Meal photo">` : avatarHTML(e.name)}
+        ${e.photo ? `<img src="${esc(e.photo)}" alt="Meal photo">` : `<span class="idx">${String(ei + 1).padStart(2, '0')}</span>`}
         <div class="ename"><strong>${esc(e.name)}</strong><div class="muted small">${esc(e.caption || '')}</div></div>
         <div class="emac">${e.photo ? mac : mac}</div>
         ${e.photo ? '' : `<input type="number" class="grams" value="${e.amountG}" min="0" step="any" aria-label="grams">`}
@@ -339,7 +340,7 @@ async function searchUSDA(q) {
 function resultCard(food, meal, container) {
   const div = document.createElement('div'); div.className = 'result';
   const mac = `${r1(food.per100.kcal)} kcal · P ${r1(food.per100.p)} · C ${r1(food.per100.c)} · F ${r1(food.per100.f)} g /100g`;
-  div.innerHTML = `<div class="rhead">${avatarHTML(food.name)}<div><span class="rname">${esc(food.name)}</span><span class="src">${esc(food.source)}</span>
+  div.innerHTML = `<div class="rhead"><span class="idx">${esc(food.name.trim().charAt(0).toUpperCase() || '?')}</span><div><span class="rname">${esc(food.name)}</span><span class="src">${esc(food.source)}</span>
     <div class="rmac">${mac}${food.code ? ' · #' + esc(food.code) : ''}</div></div></div>
     <div class="rcontrols"><input type="number" min="0" step="any" value="${food.defaultG}" aria-label="grams">
     <span class="muted small">${esc(food.servingLabel || 'g')}</span><button type="button">Add to ${esc(meal)}</button></div>`;
@@ -560,7 +561,7 @@ function renderCustomLists() {
   const rl = $('recipeList');
   if (rl) {
     rl.innerHTML = (state.recipes || []).length
-      ? '<h3 class="subh">My recipes</h3>' + state.recipes.map((r, i) => `<div class="librow">${avatarHTML(r.name)}<div class="lname">${esc(r.name)}<div class="lmac">${Math.round((r.per100.kcal || 0) * r.defaultG / 100)} kcal · P ${r1((r.per100.p || 0) * r.defaultG / 100)}g per serving (${r.defaultG}g)</div></div><button type="button" data-recipe-log="${i}">Log</button><button type="button" class="ghost" data-recipe-del="${i}">Delete</button></div>`).join('')
+      ? '<h3 class="subh">My recipes</h3>' + state.recipes.map((r, i) => `<div class="librow"><span class="idx">${esc(r.name.trim().charAt(0).toUpperCase() || '?')}</span><div class="lname">${esc(r.name)}<div class="lmac">${Math.round((r.per100.kcal || 0) * r.defaultG / 100)} kcal · P ${r1((r.per100.p || 0) * r.defaultG / 100)}g per serving (${r.defaultG}g)</div></div><button type="button" data-recipe-log="${i}">Log</button><button type="button" class="ghost" data-recipe-del="${i}">Delete</button></div>`).join('')
       : '';
     rl.querySelectorAll('[data-recipe-log]').forEach((b) => b.addEventListener('click', () => { const r = state.recipes[Number(b.dataset.recipeLog)]; if (r) addEntry(currentMeal, r, r.defaultG); }));
     rl.querySelectorAll('[data-recipe-del]').forEach((b) => b.addEventListener('click', () => { state.recipes.splice(Number(b.dataset.recipeDel), 1); save(); renderAll(); }));
